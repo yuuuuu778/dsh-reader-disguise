@@ -11,6 +11,42 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
 
+    /**
+     * 把系统的「选一个文件夹」能力挂到 globalThis，给 web/ui.js（纯脚本体）用。
+     *
+     * 阅读器本体不是 Cordis 模块，拿不到 ctx，所以由这一半做桥：
+     *   globalThis.__readerDisguisePickDirectory()  →  绝对路径，或 null（用户取消）
+     *
+     * 拿不到 remote 服务时不报错、不挂载，ui.js 会自动退回「手动输入路径」。
+     */
+    function installDirectoryPicker(ctx) {
+      const attach = (holder) => {
+        try {
+          const pick = async () => {
+            const remote = (holder && holder.remote) || (ctx && ctx.remote)
+            const picker = remote && remote.directoryPicker
+            if (!picker || typeof picker.pick !== 'function') return null
+            let result = await picker.pick()
+            // typert 的 Remote 有的层返回裸值，有的层包一层 { value }，两种都认。
+            if (result && typeof result === 'object') {
+              result = result.value ?? result.data ?? result.result ?? null
+            }
+            return typeof result === 'string' && result.trim() ? result.trim() : null
+          }
+          globalThis.__readerDisguisePickDirectory = pick
+        } catch {
+          /* 装不上就算了，ui.js 会退回手填路径 */
+        }
+      }
+      // 先试注入；服务已经在的话直接拿到。两条路都走一遍是幂等的。
+      try {
+        ctx.inject(['remote'], attach)
+      } catch {
+        /* 老版本没有 ctx.inject 就退到直接读 */
+      }
+      attach(ctx)
+    }
+
     /** 设置分区：一个空 div，交给 ui.js 往里面画。 */
     function SettingsSection() {
       const holder = React.useRef(null)
@@ -55,6 +91,7 @@ window.__ModuleLoader__.load({
       name: 'dsh-reader-disguise-client',
       inject: ['slots'],
       apply(ctx) {
+        installDirectoryPicker(ctx)
         ctx.effect(() =>
           ctx.slots.inject('settings.section', () =>
             ctx.slots.register(

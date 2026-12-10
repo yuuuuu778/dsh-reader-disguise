@@ -959,19 +959,49 @@
   }
 
   async function createLibraryDir(dir) {
+    await applyLibraryDir(dir)
+  }
+
+  /** 把选好的目录记到宿主配置里（不存在就建），然后重刷书架。 */
+  async function applyLibraryDir(dir) {
+    const wanted = String(dir || '').trim()
+    if (!wanted) return
     try {
       const response = await fetch('/reader-disguise/api/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ libraryDir: dir, create: true }),
+        body: JSON.stringify({ libraryDir: wanted, create: true }),
       })
       const data = await response.json().catch(() => ({}))
       if (!response.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + response.status))
-      toast('已建好 ' + (data.libraryDir || dir) + '，把书放进去就能读了', 3200)
+      libraryDirCache = data.libraryDir || wanted
+      toast('书库已设为 ' + libraryDirCache, 2800)
       renderShelf()
     } catch (error) {
-      toast('建不了：' + (error?.message || error), 4000)
+      toast('设置失败：' + (error?.message || error), 4000)
     }
+  }
+
+  /**
+   * 让别人挑自己的文件夹，而不是只能往一个写死的默认位置建。
+   * 系统目录选择框由浏览器半区（client.js）挂到 globalThis 上；没有时就退回手填。
+   */
+  async function pickLibraryDir() {
+    const pick = globalThis.__readerDisguisePickDirectory
+    if (typeof pick !== 'function') {
+      openShelfSettings()
+      toast('这一版还没接上系统选目录，请在上面填路径；或者直接用「用默认目录」', 3600)
+      return
+    }
+    let dir = null
+    try {
+      dir = await pick()
+    } catch (error) {
+      toast('打开选择框失败：' + (error?.message || error), 4000)
+      return
+    }
+    if (!dir) return // 用户取消了
+    await applyLibraryDir(dir)
   }
 
   function openShelfSettings() {
@@ -993,15 +1023,16 @@
       const books = data.books || []
       shelfList.replaceChildren()
 
-      // 目录不存在：最常见的新用户场景。给一条「一键建目录」的路，别让人卡死。
+      // 目录不存在：最常见的新用户场景。第一个按钮就是「自己挑一个文件夹」。
       if (data.missing) {
         shelfList.appendChild(shelfGuide({
-          title: data.notDir ? '这个路径不是文件夹' : '书库文件夹还不存在',
+          title: data.notDir ? '这个路径不是文件夹' : '先选一个放书的文件夹',
           dir,
-          detail: '放 .txt / .epub 的文件夹；建好之后把书放进去，这里就会列出来。',
+          detail: '挑你自己电脑上任意一个文件夹当书库；里面放 .txt / .epub，书架就会列出来。',
           actions: [
-            { label: '创建这个文件夹', primary: true, run: () => createLibraryDir(dir) },
-            { label: '换一个目录…', run: openShelfSettings },
+            { label: '选择文件夹…', primary: true, run: () => pickLibraryDir() },
+            { label: '手动输入路径…', run: openShelfSettings },
+            { label: '就用默认目录', run: () => createLibraryDir(dir) },
           ],
         }))
         return
@@ -1012,7 +1043,10 @@
           title: '没有权限读这个文件夹',
           dir,
           detail: '换一个你自己有读写权限的目录，或者调整系统权限后重开 DSH。',
-          actions: [{ label: '换一个目录…', primary: true, run: openShelfSettings }],
+          actions: [
+            { label: '选择文件夹…', primary: true, run: () => pickLibraryDir() },
+            { label: '手动输入路径…', run: openShelfSettings },
+          ],
         }))
         return
       }
@@ -1021,10 +1055,10 @@
         shelfList.appendChild(shelfGuide({
           title: '书库是空的',
           dir,
-          detail: '把 .txt 或 .epub 拖进这个文件夹，然后点下面的「刷新」。',
+          detail: '把 .txt 或 .epub 放进这个文件夹，然后点「刷新」；也可以换一个放书的目录。',
           actions: [
             { label: '刷新', primary: true, run: () => renderShelf() },
-            { label: '换一个目录…', run: openShelfSettings },
+            { label: '选择文件夹…', run: () => pickLibraryDir() },
           ],
         }))
         return
@@ -1085,7 +1119,8 @@
         detail: String(error?.message || error),
         actions: [
           { label: '重试', primary: true, run: () => renderShelf() },
-          { label: '换一个目录…', run: openShelfSettings },
+          { label: '选择文件夹…', run: () => pickLibraryDir() },
+          { label: '手动输入路径…', run: openShelfSettings },
         ],
       }))
     }
@@ -1313,10 +1348,30 @@
       }
     })
 
+    const choose = document.createElement('button')
+    choose.textContent = '选择…'
+    choose.addEventListener('click', async () => {
+      const pick = globalThis.__readerDisguisePickDirectory
+      if (typeof pick !== 'function') {
+        toast('这一版还没接上系统选目录，请手动填路径', 3200)
+        return
+      }
+      let dir = null
+      try {
+        dir = await pick()
+      } catch (error) {
+        toast('打开选择框失败：' + (error?.message || error), 4000)
+        return
+      }
+      if (!dir) return
+      input.value = dir
+      save.click()
+    })
+
     const wrap = document.createElement('div')
     wrap.className = 'row'
     wrap.style.flexWrap = 'wrap'
-    wrap.append(input, save)
+    wrap.append(input, choose, save)
     box.appendChild(wrap)
 
     const hint = document.createElement('div')

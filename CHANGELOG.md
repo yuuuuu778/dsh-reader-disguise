@@ -8,7 +8,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 ### Fixed
 
 - **A fresh install showed `书库读取失败（HTTP 500）` instead of an empty shelf.** The default library folder does not exist on someone else's machine, and the host treated "directory missing" as a server error. `GET /api/list` now always answers `200` and reports `missing` / `notDir` / `denied` separately, so the shelf can explain what is actually wrong.
-- The shelf now offers a way out instead of a dead end: **创建这个文件夹** (creates the folder and re-lists), **换一个目录…** (jumps straight to the library setting), **重试**.
+- The shelf now offers a way out instead of a dead end: **选择文件夹…** (opens the system folder picker, so each user keeps books wherever they already do), **手动输入路径…** (jumps straight to the library setting), **就用默认目录** (creates the default `~/Documents/书架`), **重试**.
+- **Picking your own folder is the primary action**, not creating a hard-coded one. The system picker comes from DSH's `remote.directoryPicker` through the client half (`client.js`), and falls back to typing a path when that service is unavailable.
 - `POST /api/config` distinguishes `404 missing` from `400 bad` and accepts `create: true` to make the folder; the settings field retries with `create: true` when the path the user typed does not exist yet, so typing a new folder just works.
 - Error text now carries the host's own reason instead of only an HTTP code.
 
