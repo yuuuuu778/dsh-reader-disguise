@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to this project are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
+
+## [0.2.0] — 2026-12-10
+
+First public release.
+
+### Added
+
+- **Reading pane over the conversation column** — sits on `[data-conversation-scroll]`, follows column resize / window resize / sidebar toggles, and never covers the composer.
+- **Transparent background mode** (default) — message nodes underneath get `visibility: hidden` (layout preserved), so the pane reveals the shell itself. Works with static themes *and* animated wallpaper themes. Restored via `finally`, a 400 ms self-heal poll and `beforeunload`.
+- **Measure source** setting — follow composer (default) / follow message column / fixed width (360–1200px).
+- **Shelf** — scans a configurable folder for `.txt` / `.epub`, shows size and resume position.
+- **Table of contents** — epub chapters from NCX/nav; cover, copyright and the book's own TOC page are detected and named.
+- **Global reading position** — `localStorage` keyed by book name, shared across sessions and tabs.
+- **Auto-hide on session switch** — silent, no toast.
+- Rebindable shortcuts with a "reset to defaults" button.
+- Bilingual README (EN / 中文), MIT license, plugin icon, market index (`publish/index.json`).
+- Configurable library folder, stored in `$DSH_HOME/storages/reader-disguise/config.json`, with a legacy-path and home-directory fallback.
+
+### Changed
+
+- Background is no longer sampled from an opaque ancestor; it is revealed instead. Sampling remains as the "custom colour" fallback.
+- Width is clamped to 360–1200px (was hard-coded 420–1000).
+
+### Fixed
+
+- **Whole pane turned blue after a keyboard page turn** — Chromium's focus ring on a `tabindex="-1"` element. Fixed with `outline: none`, `user-select: none`, and `preventDefault` on the text layer's `mousedown`.
+- **Book button did nothing** — the same element had two `click` handlers (one in the builder, one in `wire()`), so `toggle()` ran twice: open then immediately close. Now bound once.
+- **Hide shortcut was unreliable** — three causes: `isComposing` swallowed every key while an IME was composing; Windows reports `Ctrl+Alt+<letter>` as AltGr (only `altKey` set); and a missing DOM node aborted the rest of `wire()`, so the keydown listener was never attached. All three fixed.
+- Library folder was hard-coded to a developer-specific path, leaving every other installation with an empty shelf.
+
+### Known limitations
+
+- No PDF support.
+- The top-bar book button cannot be hidden yet.
+- Progress does not sync across machines.
