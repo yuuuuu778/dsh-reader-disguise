@@ -41,8 +41,8 @@
         "zh": "阅读伪装"
       },
       "description": {
-        "en": "A reading pane that covers the chat transcript: typography measured from the conversation area, background revealed from the shell (animated themes follow), Esc to vanish. Shelf, table of contents and global resume included.",
-        "zh": "覆盖在聊天记录上的阅读区：排版从聊天区实时量取，背景直接透出外壳（动态主题也能跟），Esc 一键消失。自带书架、目录和全局续读。"
+        "en": "A reading pane that covers the chat transcript: typography measured from the conversation area, background revealed from the shell (animated themes follow), Esc to vanish. Pick any folder as your shelf, table of contents from the epub, resume the same position across sessions.",
+        "zh": "覆盖在聊天记录上的阅读区：排版从聊天区实时量取，背景直接透出外壳（动态主题也能跟），Esc 一键消失。书库目录自己选，按 epub 切章，跨会话续读同一位置。"
       },
       "icon": "https://cdn.jsdelivr.net/gh/yuuuuu778/dsh-reader-disguise@main/icon.svg",
       "author": "yuuuuu778",
@@ -75,7 +75,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/yuuuuu778/dsh-reader-disguise",
-            "commit": "d6593bb6748d17ce39c2242b4562946af4bc4b5b"
+            "commit": "04b7c02b74441fa69a0a97d072fbf517a2a85f3a"
           },
           "engines": {
             "dsh": ">=0.2.0"
