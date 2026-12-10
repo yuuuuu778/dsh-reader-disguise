@@ -1,12 +1,24 @@
+<div align="center">
+
 # dsh-reader-disguise
 
 **Read novels inside the DeepSeek Harness conversation column — it looks like one very long assistant answer.**
 
+[![npm version](https://img.shields.io/badge/npm-coming%20soon-lightgrey)](https://www.npmjs.com/package/dsh-reader-disguise)
+[![license](https://img.shields.io/github/license/yuuuuu778/dsh-reader-disguise)](./LICENSE)
+[![dsh](https://img.shields.io/badge/DeepSeek%20Harness-%E2%89%A50.2.0-4d6bfe)](https://github.com/deepseek-ai/deepseek-harness)
+[![node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen)](https://nodejs.org)
+[![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)]()
+
+[English](./README.md) · [简体中文](./README.zh-CN.md)
+
+<img src="./docs/reading.png" alt="Reading inside the conversation column" width="860">
+
+</div>
+
 The reading pane is not a floating window, not a sidebar, not a few lines in the bottom panel. It **covers the chat transcript exactly**: font family, size, line height, measure and text colour are measured live from the conversation area, and the background is left transparent so the shell itself shows through — including animated wallpaper themes. Press `Esc` and the whole thing vanishes; the real conversation is back in the same frame.
 
 English · [简体中文](./README.zh-CN.md)
-
-<!-- Add a GIF here: open shelf → pick a book → read → Esc to hide. Keep it under 5s. -->
 
 ---
 
@@ -125,6 +137,8 @@ No scrollbar, a progress hint at 28% opacity, `outline: none` (fixes the "whole 
 ---
 
 ## ❓ FAQ
+
+<img src="./docs/settings.png" alt="Settings" width="720">
 
 **Why only txt / epub?**
 PDF text extraction is a different project (layout analysis, columns, figures). It is on the roadmap rather than in the first release.

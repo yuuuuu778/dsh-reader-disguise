@@ -1,12 +1,21 @@
+<div align="center">
+
 # dsh-reader-disguise · 阅读伪装
 
 **在 DeepSeek Harness 的对话区里读小说 —— 看起来就像一段很长的正常回答。**
 
-阅读区不是浮窗、不是侧栏、不是底栏那几行字，而是**精确覆盖在聊天记录上**：字体、字号、行距、行宽、文字颜色全部从聊天区实时量取，背景直接透出外壳（动态壁纸主题也能跟）。一按 `Esc`，整块消失，下面的真实对话一秒回到原样。
+[![license](https://img.shields.io/github/license/yuuuuu778/dsh-reader-disguise)](./LICENSE)
+[![dsh](https://img.shields.io/badge/DeepSeek%20Harness-%E2%89%A50.2.0-4d6bfe)](https://github.com/deepseek-ai/deepseek-harness)
+[![node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen)](https://nodejs.org)
+[![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)]()
 
 [English](./README.md) · 简体中文
 
-<!-- 建议放一张 GIF：打开书架 → 选书 → 阅读 → Esc 收起，5 秒内看完 -->
+<img src="./docs/reading.png" alt="在对话区里阅读" width="860">
+
+</div>
+
+阅读区不是浮窗、不是侧栏、不是底栏那几行字，而是**精确覆盖在聊天记录上**：字体、字号、行距、行宽、文字颜色全部从聊天区实时量取，背景直接透出外壳（动态壁纸主题也能跟）。一按 `Esc`，整块消失，下面的真实对话一秒回到原样。
 
 ---
 
@@ -128,6 +137,8 @@ dsh plugin --profile web add dsh-reader-disguise
 ---
 
 ## ❓ FAQ
+
+<img src="./docs/settings.png" alt="设置面板" width="720">
 
 **Q：为什么只支持 txt / epub？**
 PDF 的文字层抽取是另一套活（版面分析、多栏、图表），做进去会让体积和复杂度翻倍。已经排在 Roadmap 里。
