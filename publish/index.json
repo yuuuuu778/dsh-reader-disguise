@@ -1,27 +1,66 @@
 {
-  "schemaVersion": 1,
-  "name": "dsh-reader-disguise",
-  "updatedAt": "2026-12-10",
+  "format": 1,
+  "title": {
+    "en": "yuuuuu778 · Reader Disguise",
+    "zh-CN": "yuuuuu778 · 阅读伪装"
+  },
+  "description": {
+    "en": "Read txt/epub inside the DeepSeek Harness conversation column — the pane looks like one long assistant answer.",
+    "zh-CN": "把 txt / epub 读在对话区里，看起来就是一段很长的正常回答。"
+  },
+  "metadata": {
+    "categories": {
+      "reading": {
+        "title": { "en": "Reading", "zh-CN": "阅读" }
+      }
+    },
+    "labels": {
+      "stealth": {
+        "title": { "en": "Stealth", "zh-CN": "隐蔽" }
+      },
+      "epub": {
+        "title": { "en": "EPUB", "zh-CN": "EPUB" }
+      }
+    },
+    "sortKeys": {}
+  },
   "plugins": [
     {
-      "id": "dsh-reader-disguise",
-      "name": "阅读伪装 · Reader Disguise",
-      "summary": "把 txt / epub 读在对话区里，看起来就是一段很长的正常回答。",
-      "summaryEn": "Read txt/epub inside the conversation column — it looks like one long assistant answer.",
-      "version": "0.2.0",
-      "author": "yuuuuu778",
-      "license": "MIT",
-      "homepage": "https://github.com/yuuuuu778/dsh-reader-disguise",
-      "repository": "https://github.com/yuuuuu778/dsh-reader-disguise",
-      "install": "dsh plugin --profile web add dsh-reader-disguise",
-      "installGithub": "dsh plugin --profile web add \"github:yuuuuu778/dsh-reader-disguise\"",
-      "requiresRestart": true,
-      "engines": {
-        "dsh": ">=0.2.0",
-        "node": ">=20"
+      "name": "dsh-reader-disguise",
+      "title": {
+        "en": "Reader Disguise",
+        "zh-CN": "阅读伪装"
       },
-      "keywords": ["reader", "epub", "txt", "novel", "stealth", "disguise"],
-      "icon": "https://cdn.jsdelivr.net/gh/yuuuuu778/dsh-reader-disguise@main/icon.svg"
+      "description": {
+        "en": "A reading pane that covers the chat transcript: typography measured from the conversation area, background revealed from the shell (animated themes follow), Esc to vanish. Shelf, table of contents and global resume included.",
+        "zh-CN": "覆盖在聊天记录上的阅读区：排版从聊天区实时量取，背景直接透出外壳（动态主题也能跟），Esc 一键消失。自带书架、目录和全局续读。"
+      },
+      "icon": "https://cdn.jsdelivr.net/gh/yuuuuu778/dsh-reader-disguise@main/icon.svg",
+      "author": "yuuuuu778",
+      "homepage": "https://github.com/yuuuuu778/dsh-reader-disguise",
+      "repository": {
+        "url": "https://github.com/yuuuuu778/dsh-reader-disguise"
+      },
+      "metadata": {
+        "category": "reading",
+        "keywords": ["reader", "epub", "txt", "novel", "stealth", "disguise", "deepseek-harness", "dsh-plugin"],
+        "labels": ["stealth", "epub"],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1796868256,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yuuuuu778/dsh-reader-disguise",
+            "commit": "89ae66b1a7e8b6e7b7e356729f95c236d4e25e2f"
+          },
+          "engines": {
+            "dsh": ">=0.2.0"
+          }
+        }
+      ]
     }
   ]
 }
