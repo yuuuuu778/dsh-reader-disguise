@@ -2,24 +2,33 @@
   "format": 1,
   "title": {
     "en": "yuuuuu778 · Reader Disguise",
-    "zh-CN": "yuuuuu778 · 阅读伪装"
+    "zh": "yuuuuu778 · 阅读伪装"
   },
   "description": {
     "en": "Read txt/epub inside the DeepSeek Harness conversation column — the pane looks like one long assistant answer.",
-    "zh-CN": "把 txt / epub 读在对话区里，看起来就是一段很长的正常回答。"
+    "zh": "把 txt / epub 读在对话区里，看起来就是一段很长的正常回答。"
   },
   "metadata": {
     "categories": {
       "reading": {
-        "title": { "en": "Reading", "zh-CN": "阅读" }
+        "title": {
+          "en": "Reading",
+          "zh": "阅读"
+        }
       }
     },
     "labels": {
       "stealth": {
-        "title": { "en": "Stealth", "zh-CN": "隐蔽" }
+        "title": {
+          "en": "Stealth",
+          "zh": "隐蔽"
+        }
       },
       "epub": {
-        "title": { "en": "EPUB", "zh-CN": "EPUB" }
+        "title": {
+          "en": "EPUB",
+          "zh": "EPUB"
+        }
       }
     },
     "sortKeys": {}
@@ -29,11 +38,11 @@
       "name": "dsh-reader-disguise",
       "title": {
         "en": "Reader Disguise",
-        "zh-CN": "阅读伪装"
+        "zh": "阅读伪装"
       },
       "description": {
         "en": "A reading pane that covers the chat transcript: typography measured from the conversation area, background revealed from the shell (animated themes follow), Esc to vanish. Shelf, table of contents and global resume included.",
-        "zh-CN": "覆盖在聊天记录上的阅读区：排版从聊天区实时量取，背景直接透出外壳（动态主题也能跟），Esc 一键消失。自带书架、目录和全局续读。"
+        "zh": "覆盖在聊天记录上的阅读区：排版从聊天区实时量取，背景直接透出外壳（动态主题也能跟），Esc 一键消失。自带书架、目录和全局续读。"
       },
       "icon": "https://cdn.jsdelivr.net/gh/yuuuuu778/dsh-reader-disguise@main/icon.svg",
       "author": "yuuuuu778",
@@ -43,8 +52,20 @@
       },
       "metadata": {
         "category": "reading",
-        "keywords": ["reader", "epub", "txt", "novel", "stealth", "disguise", "deepseek-harness", "dsh-plugin"],
-        "labels": ["stealth", "epub"],
+        "keywords": [
+          "reader",
+          "epub",
+          "txt",
+          "novel",
+          "stealth",
+          "disguise",
+          "deepseek-harness",
+          "dsh-plugin"
+        ],
+        "labels": [
+          "stealth",
+          "epub"
+        ],
         "sortKeys": {}
       },
       "versions": [
