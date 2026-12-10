@@ -75,7 +75,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/yuuuuu778/dsh-reader-disguise",
-            "commit": "04b7c02b74441fa69a0a97d072fbf517a2a85f3a"
+            "commit": "8b92bfa58e410be319ba94a6bd9c465369a59152"
           },
           "engines": {
             "dsh": ">=0.2.0"
