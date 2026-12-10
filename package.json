@@ -37,8 +37,10 @@
     "cordis.patch.yml",
     "README.md",
     "README.zh-CN.md",
+    "CHANGELOG.md",
     "LICENSE",
-    "icon.svg"
+    "icon.svg",
+    "docs"
   ],
   "engines": {
     "node": ">=20"
