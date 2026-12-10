@@ -36,7 +36,7 @@ Requires **DeepSeek Harness ≥ 0.2.0** and **Node ≥ 20**.
 2. Add:
 
 ```
-https://cdn.jsdelivr.net/gh/<your-github-user>/dsh-reader-disguise@main/publish/index.json
+https://cdn.jsdelivr.net/gh/yuuuuu778/dsh-reader-disguise@main/publish/index.json
 ```
 
 3. Search for "Reader Disguise" → install → **restart DSH**
@@ -44,7 +44,7 @@ https://cdn.jsdelivr.net/gh/<your-github-user>/dsh-reader-disguise@main/publish/
 ### From GitHub
 
 ```bash
-dsh plugin --profile web add "github:<your-github-user>/dsh-reader-disguise"
+dsh plugin --profile web add "github:yuuuuu778/dsh-reader-disguise"
 ```
 
 ### From npm
@@ -166,7 +166,7 @@ No. "Reveal shell" only sets `visibility: hidden` on message nodes; it is restor
 ## 🛠️ Development
 
 ```bash
-git clone https://github.com/<your-github-user>/dsh-reader-disguise.git
+git clone https://github.com/yuuuuu778/dsh-reader-disguise.git
 cd dsh-reader-disguise
 dsh plugin --profile web add "link:$(pwd)"
 ```

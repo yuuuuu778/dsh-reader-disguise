@@ -36,7 +36,7 @@
 2. 添加索引地址：
 
 ```
-https://cdn.jsdelivr.net/gh/<你的GitHub用户名>/dsh-reader-disguise@main/publish/index.json
+https://cdn.jsdelivr.net/gh/yuuuuu778/dsh-reader-disguise@main/publish/index.json
 ```
 
 3. 回到「发现」搜「阅读伪装」→ 安装 → **重启 DSH**
@@ -44,7 +44,7 @@ https://cdn.jsdelivr.net/gh/<你的GitHub用户名>/dsh-reader-disguise@main/pub
 ### 方式二：从 GitHub 直接装
 
 ```bash
-dsh plugin --profile web add "github:<你的GitHub用户名>/dsh-reader-disguise"
+dsh plugin --profile web add "github:yuuuuu778/dsh-reader-disguise"
 ```
 
 ### 方式三：npm
@@ -60,8 +60,8 @@ dsh plugin --profile web add dsh-reader-disguise
 ## 🚀 30 秒上手
 
 1. **点顶栏那颗小书按钮**（在底栏 / 侧栏开关的左边）——第一次会弹出书架
-2. 书架里没有书？点设置里的「书库目录」，填上放书的文件夹（比如 `D:\Books`），保存
-3. 点书名 → 开始阅读。示例书《当代中国社会分层》打开就是下面这样：
+2. 书架里没有书？打开设置里的「书库目录」，填上放书的文件夹（比如 `D:\Books`），保存
+3. 点书名 → 开始阅读。打开后大概是这样：
 
 ```
 第一章 中国社会分层概述
@@ -120,10 +120,10 @@ dsh plugin --profile web add dsh-reader-disguise
 每帧从 `[data-conversation-content]` 读 `getComputedStyle`：`font-family`、`font-size`、`line-height`、`color`，一个像素都不猜。行宽按 DSH 自己的规则跟输入框对齐，所以断行位置和真实回答完全一致。
 
 **2. 背景不涂色，直接透。**
-打开阅读时，把底层的消息节点临时 `visibility: hidden`（保留布局，不影响滚动)，阅读区背景设为透明 —— 于是背景就是外壳本身。**动态壁纸在动，它就在动**；不需要"取一个颜色"再模仿，不会错位。收起时用 `try/finally` + 400ms 自愈轮询保证一定还原。
+打开阅读时，把底层的消息节点临时 `visibility: hidden`（保留布局，不影响滚动），阅读区背景设为透明 —— 于是背景就是外壳本身。**动态壁纸在动，它就在动**；不需要"取一个颜色"再模仿，不会错位。收起时用 `try/finally` + 400ms 自愈轮询保证一定还原。
 
 **3. 破绽逐条封掉。**
-没有滚动条（`scrollbar-width: none`）、没有页码（右下角进度只有 28% 透明度）、没有焦点框（`outline: none` 治好了翻页后"整页发蓝"）、不能选中文字（`user-select: none`）、切会话自动收起、鼠标不划过就看不到任何按钮。
+没有滚动条、没有页码（进度只有 28% 透明度）、没有焦点框（`outline: none` 治好了翻页后"整页发蓝"）、不能选中文字（`user-select: none`）、切会话自动收起、鼠标不划过就看不到任何按钮。
 
 ---
 
@@ -145,7 +145,7 @@ PDF 的文字层抽取是另一套活（版面分析、多栏、图表），做�
 不会。「透出背景」只把消息节点设为 `visibility: hidden` 且保留布局，收起时还原；另外每 400ms 检查一次"阅读区关了但底层还藏着"就自动放开，卸载页面（`beforeunload`）时也会还原。
 
 **Q：为什么顶栏多了一个图标？**
-那是开关。不想要的话可以在设置里…（暂不支持隐藏，已列入 Roadmap）。
+那是开关。目前不能隐藏（已列入 Roadmap）。
 
 ---
 
@@ -172,7 +172,7 @@ PDF 的文字层抽取是另一套活（版面分析、多栏、图表），做�
 ## 🛠️ 开发
 
 ```bash
-git clone https://github.com/<你的GitHub用户名>/dsh-reader-disguise.git
+git clone https://github.com/yuuuuu778/dsh-reader-disguise.git
 cd dsh-reader-disguise
 dsh plugin --profile web add "link:$(pwd)"
 ```

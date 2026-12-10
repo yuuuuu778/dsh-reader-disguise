@@ -14,7 +14,15 @@
     "novel"
   ],
   "license": "MIT",
-  "author": "TODO",
+  "author": "yuuuuu778",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yuuuuu778/dsh-reader-disguise.git"
+  },
+  "homepage": "https://github.com/yuuuuu778/dsh-reader-disguise#readme",
+  "bugs": {
+    "url": "https://github.com/yuuuuu778/dsh-reader-disguise/issues"
+  },
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -29,7 +37,8 @@
     "cordis.patch.yml",
     "README.md",
     "README.zh-CN.md",
-    "LICENSE"
+    "LICENSE",
+    "icon.svg"
   ],
   "engines": {
     "node": ">=20"
