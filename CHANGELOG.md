@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.2.1] — 2026-12-10
+
+### Fixed
+
+- **A fresh install showed `书库读取失败（HTTP 500）` instead of an empty shelf.** The default library folder does not exist on someone else's machine, and the host treated "directory missing" as a server error. `GET /api/list` now always answers `200` and reports `missing` / `notDir` / `denied` separately, so the shelf can explain what is actually wrong.
+- The shelf now offers a way out instead of a dead end: **创建这个文件夹** (creates the folder and re-lists), **换一个目录…** (jumps straight to the library setting), **重试**.
+- `POST /api/config` distinguishes `404 missing` from `400 bad` and accepts `create: true` to make the folder; the settings field retries with `create: true` when the path the user typed does not exist yet, so typing a new folder just works.
+- Error text now carries the host's own reason instead of only an HTTP code.
+
 ## [0.2.0] — 2026-12-10
 
 First public release.

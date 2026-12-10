@@ -886,7 +886,17 @@
 
   async function fetchLibrary() {
     const response = await fetch('/reader-disguise/api/list', { cache: 'no-store' })
-    if (!response.ok) throw new Error('书库读取失败（HTTP ' + response.status + '）')
+    if (!response.ok) {
+      // 把宿主返回的具体原因带出来，别只丢一个 HTTP 码给用户
+      let detail = ''
+      try {
+        const body = await response.json()
+        detail = body && body.error ? '：' + body.error : ''
+      } catch {
+        /* 响应不是 JSON 就算了 */
+      }
+      throw new Error('书库读取失败（HTTP ' + response.status + '）' + detail)
+    }
     return response.json()
   }
 
@@ -896,18 +906,127 @@
     return Math.max(1, Math.round(bytes / 1024)) + ' KB'
   }
 
+  /**
+   * 书库不可用时的引导面板：把「路径 + 为什么 + 下一步按钮」一次说清。
+   * 新用户第一次打开就是这个场景——默认目录还不存在，绝不能报错吓人。
+   */
+  function shelfGuide(options) {
+    const box = document.createElement('div')
+    box.className = 'empty'
+    box.style.textAlign = 'left'
+    box.style.padding = '18px 14px'
+    box.style.lineHeight = '1.9'
+
+    const head = document.createElement('div')
+    head.style.fontSize = '13px'
+    head.style.color = 'rgba(230,233,239,0.82)'
+    head.textContent = options.title
+    box.appendChild(head)
+
+    if (options.dir) {
+      const pathLine = document.createElement('div')
+      pathLine.style.fontSize = '11px'
+      pathLine.style.color = 'rgba(230,233,239,0.5)'
+      pathLine.style.wordBreak = 'break-all'
+      pathLine.textContent = '当前书库目录：' + options.dir
+      box.appendChild(pathLine)
+    }
+
+    if (options.detail) {
+      const detail = document.createElement('div')
+      detail.style.fontSize = '11px'
+      detail.style.color = 'rgba(230,233,239,0.42)'
+      detail.textContent = options.detail
+      box.appendChild(detail)
+    }
+
+    const actions = document.createElement('div')
+    actions.style.display = 'flex'
+    actions.style.flexWrap = 'wrap'
+    actions.style.gap = '8px'
+    actions.style.marginTop = '12px'
+
+    for (const action of options.actions || []) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = action.label
+      if (action.primary) button.className = 'primary'
+      button.addEventListener('click', action.run)
+      actions.appendChild(button)
+    }
+    box.appendChild(actions)
+    return box
+  }
+
+  async function createLibraryDir(dir) {
+    try {
+      const response = await fetch('/reader-disguise/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ libraryDir: dir, create: true }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + response.status))
+      toast('已建好 ' + (data.libraryDir || dir) + '，把书放进去就能读了', 3200)
+      renderShelf()
+    } catch (error) {
+      toast('建不了：' + (error?.message || error), 4000)
+    }
+  }
+
+  function openShelfSettings() {
+    closeModals()
+    openSettings()
+    // 设置里书库那一节在列表末尾，滚过去
+    setTimeout(() => {
+      const body = settingsBodyEl()
+      if (body) body.scrollTop = body.scrollHeight
+    }, 60)
+  }
+
   async function renderShelf() {
     const dirEl = $('shelf-dir')
     try {
       const data = await fetchLibrary()
-      if (dirEl) dirEl.textContent = data.libraryDir || ''
+      const dir = data.libraryDir || ''
+      if (dirEl) dirEl.textContent = dir
       const books = data.books || []
       shelfList.replaceChildren()
+
+      // 目录不存在：最常见的新用户场景。给一条「一键建目录」的路，别让人卡死。
+      if (data.missing) {
+        shelfList.appendChild(shelfGuide({
+          title: data.notDir ? '这个路径不是文件夹' : '书库文件夹还不存在',
+          dir,
+          detail: '放 .txt / .epub 的文件夹；建好之后把书放进去，这里就会列出来。',
+          actions: [
+            { label: '创建这个文件夹', primary: true, run: () => createLibraryDir(dir) },
+            { label: '换一个目录…', run: openShelfSettings },
+          ],
+        }))
+        return
+      }
+
+      if (data.denied) {
+        shelfList.appendChild(shelfGuide({
+          title: '没有权限读这个文件夹',
+          dir,
+          detail: '换一个你自己有读写权限的目录，或者调整系统权限后重开 DSH。',
+          actions: [{ label: '换一个目录…', primary: true, run: openShelfSettings }],
+        }))
+        return
+      }
+
       if (!books.length) {
-        const empty = document.createElement('div')
-        empty.className = 'empty'
-        empty.textContent = '书库是空的：把 .txt 或 .epub 放进 ' + (data.libraryDir || '书库目录') + ' 再刷新'
-        shelfList.appendChild(empty)
+        shelfList.appendChild(shelfGuide({
+          title: '书库是空的',
+          dir,
+          detail: '把 .txt 或 .epub 拖进这个文件夹，然后点下面的「刷新」。',
+          actions: [
+            { label: '刷新', primary: true, run: () => renderShelf() },
+            { label: '换一个目录…', run: openShelfSettings },
+          ],
+        }))
         return
       }
       for (const book of books) {
@@ -960,10 +1079,15 @@
       }
     } catch (error) {
       shelfList.replaceChildren()
-      const empty = document.createElement('div')
-      empty.className = 'empty'
-      empty.textContent = '读不到书库：' + (error?.message || error)
-      shelfList.appendChild(empty)
+      shelfList.appendChild(shelfGuide({
+        title: '读不到书库',
+        dir: dirEl ? dirEl.textContent : '',
+        detail: String(error?.message || error),
+        actions: [
+          { label: '重试', primary: true, run: () => renderShelf() },
+          { label: '换一个目录…', run: openShelfSettings },
+        ],
+      }))
     }
   }
 
@@ -1160,13 +1284,26 @@
         toast('目录不能为空')
         return
       }
+      // 先按「目录已存在」提交；不存在就再问一次要不要建出来——
+      // 用户手输一个新路径时，建出来才是他想要的。
+      const post = (body) => fetch('/reader-disguise/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
       try {
-        const response = await fetch('/reader-disguise/api/config', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ libraryDir: wanted }),
-        })
-        const data = await response.json().catch(() => ({}))
+        let response = await post({ libraryDir: wanted })
+        let data = await response.json().catch(() => ({}))
+        if (response.status === 404 && data && data.missing) {
+          response = await post({ libraryDir: wanted, create: true })
+          data = await response.json().catch(() => ({}))
+          if (response.ok && data.ok !== false) {
+            libraryDirCache = data.libraryDir || wanted
+            input.value = libraryDirCache
+            toast('已创建并切到 ' + libraryDirCache, 3000)
+            return
+          }
+        }
         if (!response.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + response.status))
         libraryDirCache = data.libraryDir || wanted
         input.value = libraryDirCache

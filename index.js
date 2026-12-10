@@ -113,8 +113,27 @@ function resolveBookPath(libraryDir, name) {
   return full
 }
 
+/**
+ * 列书库。
+ *
+ * 目录不存在不是错误：新用户第一次打开时那个目录本来就还没建，报 500 只会让人
+ * 以为插件坏了。这里把三种情况分开返回，界面照着实情说话：
+ *   missing  —— 目录不存在（多半是第一次用）
+ *   notDir   —— 路径存在但不是文件夹
+ *   denied   —— 没有读权限
+ * 只有真正的未知异常才抛出去。
+ */
 async function listLibrary(libraryDir) {
-  const entries = await readdir(libraryDir, { withFileTypes: true })
+  let entries
+  try {
+    entries = await readdir(libraryDir, { withFileTypes: true })
+  } catch (error) {
+    const code = error && error.code
+    if (code === 'ENOENT') return { rows: [], missing: true }
+    if (code === 'ENOTDIR') return { rows: [], missing: true, notDir: true }
+    if (code === 'EACCES' || code === 'EPERM') return { rows: [], denied: true }
+    throw error
+  }
   const rows = []
   for (const entry of entries) {
     if (!entry.isFile()) continue
@@ -135,7 +154,7 @@ async function listLibrary(libraryDir) {
     })
   }
   rows.sort((a, b) => a.name.localeCompare(b.name, 'zh'))
-  return rows
+  return { rows }
 }
 
 export default {
@@ -227,8 +246,15 @@ export default {
           handler: async (_req, res) => {
             try {
               const dir = libraryDir()
-              const books = await listLibrary(dir)
-              json(res, 200, { ok: true, libraryDir: dir, books })
+              const result = await listLibrary(dir)
+              json(res, 200, {
+                ok: true,
+                libraryDir: dir,
+                books: result.rows,
+                missing: Boolean(result.missing),
+                notDir: Boolean(result.notDir),
+                denied: Boolean(result.denied),
+              })
             } catch (err) {
               json(res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) })
             }
@@ -253,12 +279,24 @@ export default {
                   return
                 }
                 const resolved = path.resolve(wanted)
-                if (!existsSync(resolved) || !statSync(resolved).isDirectory()) {
-                  json(res, 400, { ok: false, error: '这个目录不存在，或者不是文件夹：' + resolved })
+                // create=true：目录不存在就建出来（新用户第一次用就是这个场景）
+                if (!existsSync(resolved)) {
+                  if (body.create !== true) {
+                    json(res, 404, { ok: false, error: '这个目录不存在：' + resolved, missing: true })
+                    return
+                  }
+                  try {
+                    await mkdir(resolved, { recursive: true })
+                  } catch (error) {
+                    json(res, 400, { ok: false, error: '建不了这个目录：' + (error instanceof Error ? error.message : String(error)) })
+                    return
+                  }
+                } else if (!statSync(resolved).isDirectory()) {
+                  json(res, 400, { ok: false, error: '这个路径是个文件，不是文件夹：' + resolved })
                   return
                 }
                 await saveConfig({ libraryDir: resolved })
-                json(res, 200, { ok: true, libraryDir: resolved })
+                json(res, 200, { ok: true, libraryDir: resolved, created: body.create === true })
                 return
               }
               json(res, 200, {
