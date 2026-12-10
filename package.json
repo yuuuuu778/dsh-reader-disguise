@@ -1,0 +1,52 @@
+{
+  "name": "dsh-reader-disguise",
+  "version": "0.2.0",
+  "description": "Read txt/epub inside the DeepSeek Harness conversation column — the reading pane sits exactly where the chat transcript is, styled like a normal assistant answer.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "reader",
+    "epub",
+    "txt",
+    "stealth",
+    "disguise",
+    "novel"
+  ],
+  "license": "MIT",
+  "author": "TODO",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "web",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    },
+    "manifestVersion": 1,
+    "meta": {
+      "title": "阅读伪装 · Reader Disguise",
+      "titleEn": "Reader Disguise",
+      "description": "把 txt / epub 读在对话区里：字体、字号、行距、行宽全部抄聊天区，看起来就是一段很长的正常回答。",
+      "icon": "./icon.svg"
+    }
+  }
+}

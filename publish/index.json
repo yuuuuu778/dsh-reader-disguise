@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "dsh-reader-disguise",
+  "updatedAt": "2026-12-10",
+  "plugins": [
+    {
+      "id": "dsh-reader-disguise",
+      "name": "阅读伪装 · Reader Disguise",
+      "summary": "把 txt / epub 读在对话区里，看起来就是一段很长的正常回答。",
+      "summaryEn": "Read txt/epub inside the conversation column — it looks like one long assistant answer.",
+      "version": "0.2.0",
+      "author": "TODO",
+      "license": "MIT",
+      "homepage": "https://github.com/TODO/dsh-reader-disguise",
+      "repository": "https://github.com/TODO/dsh-reader-disguise",
+      "install": "dsh plugin --profile web add dsh-reader-disguise",
+      "installGithub": "dsh plugin --profile web add \"github:TODO/dsh-reader-disguise\"",
+      "requiresRestart": true,
+      "engines": {
+        "dsh": ">=0.2.0",
+        "node": ">=20"
+      },
+      "keywords": ["reader", "epub", "txt", "novel", "stealth", "disguise"],
+      "icon": "https://cdn.jsdelivr.net/gh/TODO/dsh-reader-disguise@main/icon.svg"
+    }
+  ]
+}

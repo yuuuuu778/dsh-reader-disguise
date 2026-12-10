@@ -1,0 +1,11 @@
+# Bundle patch layer for dsh-reader-disguise.
+#
+# 一个 loader 行：宿主半区（index.js）负责扫描书库目录、把书和两个前端脚本
+# 通过 /reader-disguise/* 路由发出去，并在 index.html 里注入 loader。
+# 阅读器、书架、设置全部在浏览器里跑。
+#
+# 书库根目录默认是 D:\满汉全席\Books；要改就改 index.js 里的 DEFAULT_LIBRARY，
+# 或者在 loader 行的 config.libraryDir 里给（需要这个插件对外声明 config）。
+- insert:
+    - id: reader-disguise
+      name: dsh-reader-disguise
