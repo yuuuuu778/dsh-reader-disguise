@@ -22,8 +22,8 @@
 
   const DEFAULT_KEYS = {
     toggle: { code: 'KeyR', ctrl: true, alt: true },
-    next: { code: 'ArrowDown', ctrl: true, alt: true },
-    prev: { code: 'ArrowUp', ctrl: true, alt: true },
+    next: { code: 'ArrowRight', ctrl: true, alt: true },
+    prev: { code: 'ArrowLeft', ctrl: true, alt: true },
     toc: { code: 'KeyT', ctrl: true, alt: true },
     shelf: { code: 'KeyB', ctrl: true, alt: true },
     settings: { code: 'KeyS', ctrl: true, alt: true },
@@ -34,8 +34,8 @@
 
   const KEY_LABELS = {
     toggle: '显示 / 隐藏阅读',
-    next: '下一屏',
-    prev: '上一屏',
+    next: '下一页',
+    prev: '上一页',
     toc: '目录',
     shelf: '书架',
     settings: '设置',
@@ -875,11 +875,54 @@
     })
   }
 
-  function pageScroll(direction) {
-    const step = Math.max(120, Math.round(paper.clientHeight * 0.86))
-    paper.scrollBy({ top: direction * step, behavior: 'auto' })
+  /** 一行的高度（跟随聊天区时按量到的行距算）。 */
+  function lineStep() {
+    const typo = state.typo
+    const size = typo ? parseFloat(typo.fontSize) || 16 : settings.fontSize || 16
+    const lh = typo ? parseFloat(typo.lineHeight) || 1.75 : settings.lineHeight || 1.75
+    return Math.max(14, Math.round(size * lh))
+  }
+
+  /**
+   * 章内滚动 + 章界衔接（滚轮、↑↓、←→ 共用同一套规则）：
+   * 滚到底继续往下 = 下一章，滚到顶继续往上 = 上一章。
+   * @returns true 表示已经跨章，调用方不用再滚。
+   */
+  function scrollWithinChapter(direction, stepPx) {
+    const max = paper.scrollHeight - paper.clientHeight
+    const atBottom = max <= 0 || paper.scrollTop >= max - 2
+    const atTop = paper.scrollTop <= 1
+    if (direction > 0 && atBottom) {
+      if (state.book && state.chapter < state.book.chapters.length - 1) {
+        nextChapter()
+        return true
+      }
+      return false
+    }
+    if (direction < 0 && atTop) {
+      if (state.book && state.chapter > 0) {
+        prevChapter()
+        return true
+      }
+      return false
+    }
+    paper.scrollBy({ top: direction * stepPx, behavior: 'auto' })
     updateHud()
     savePosition()
+    return false
+  }
+
+  /** 一屏：←/→ 用。留 14% 重叠，翻页时上一屏末尾还有一句能看见，读着不跳。 */
+  function pageScroll(direction) {
+    if (!state.book) return
+    const step = Math.max(120, Math.round(paper.clientHeight * 0.86))
+    scrollWithinChapter(direction, step)
+  }
+
+  /** 滚**页内**几行：↑/↓ 用，一次约三行，和滚轮一格的手感一致。 */
+  function lineScroll(direction) {
+    if (!state.book) return
+    scrollWithinChapter(direction, lineStep() * 3)
   }
 
   /* ---------------------------------------------------------------- 书架 */
@@ -1782,19 +1825,27 @@
       return
     }
 
-    // 阅读中直接按方向键 / PageUp、PageDown / 空格也能滚（焦点在输入框里时不动）
+    // 阅读中直接按方向键也能动（焦点在输入框里时不动）：
+    //   ← / →  翻一屏
+    //   ↑ / ↓  滚几行（和滚轮一样）
+    //   PageUp / PageDown / 空格  翻一屏
     const editable = isEditable(event.target) || isEditable(document.activeElement)
     if (editable) return
-    const handled = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', 'Space']
+    const handled = [
+      'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+      'PageUp', 'PageDown', 'Home', 'End', 'Space',
+    ]
     if (!handled.includes(event.code)) return
     if (event.ctrlKey || event.altKey) return
     event.preventDefault()
-    if (event.code === 'ArrowDown') pageScroll(1)
+    if (event.code === 'ArrowRight') pageScroll(1)
+    else if (event.code === 'ArrowLeft') pageScroll(-1)
+    else if (event.code === 'ArrowDown') lineScroll(1)
+    else if (event.code === 'ArrowUp') lineScroll(-1)
+    else if (event.code === 'PageDown' || event.code === 'Space') pageScroll(1)
     else if (event.code === 'PageUp') pageScroll(-1)
-    else if (event.code === 'Space') pageScroll(1)
-    else if (event.code === 'Home') { paper.scrollTop = 0; updateHud() }
-    else if (event.code === 'End') { paper.scrollTop = paper.scrollHeight; updateHud() }
-    else pageScroll(1)
+    else if (event.code === 'Home') { paper.scrollTop = 0; updateHud(); savePosition() }
+    else if (event.code === 'End') { paper.scrollTop = paper.scrollHeight; updateHud(); savePosition() }
   }
 
   /* --------------------------------------------------------------- 装配 */
@@ -1869,10 +1920,12 @@
       updateHud()
     }, { passive: true })
 
-    // 滚到章节末尾继续滚 = 下一章；在开头继续往上 = 上一章
+    // 滚轮：页内自由滚动（原生行为），只在章界那一下接管，换成章节切换
     on(paper, 'wheel', (event) => {
       if (!state.visible || anyModalOpen()) return
-      const atBottom = paper.scrollTop + paper.clientHeight >= paper.scrollHeight - 2
+      if (event.deltaY === 0) return
+      const max = paper.scrollHeight - paper.clientHeight
+      const atBottom = max <= 0 || paper.scrollTop >= max - 2
       const atTop = paper.scrollTop <= 1
       if (event.deltaY > 0 && atBottom && state.book && state.chapter < state.book.chapters.length - 1) {
         event.preventDefault()
@@ -1882,7 +1935,11 @@
       if (event.deltaY < 0 && atTop && state.book && state.chapter > 0) {
         event.preventDefault()
         prevChapter()
+        return
       }
+      // 页内滚动结束后存一次位置（原生滚动不会触发我们的 keydown 路径）
+      updateHud()
+      savePosition()
     }, { passive: false })
 
     // 点阅读区：把焦点收回来（方向键才不会漏到外面），同时不让浏览器起选区——

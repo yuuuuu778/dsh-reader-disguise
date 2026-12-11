@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.2.2] — 2026-12-11
+
+### Changed
+
+- **Page turning moved to `←` / `→`.** A page is a full screen with 14% overlap, so the last line of the previous screen stays visible and reading does not jump.
+- **`↑` / `↓` now scroll a few lines inside the page** — the same distance one wheel notch moves — instead of turning the page. Scrolling past the end of a chapter advances to the next one, up past the start goes back, exactly like the wheel.
+- Default modifiers follow: `Ctrl + Alt + → / ←` is the page-turn pair (previously `↑ / ↓`), so it still works while the caret sits in the composer.
+- Settings label reads 下一页 / 上一页 instead of 下一屏 / 上一屏.
+
 ## [0.2.1] — 2026-12-10
 
 ### Fixed

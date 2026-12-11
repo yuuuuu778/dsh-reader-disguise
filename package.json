@@ -1,6 +1,6 @@
 {
   "name": "dsh-reader-disguise",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Read txt/epub inside the DeepSeek Harness conversation column — the reading pane sits exactly where the chat transcript is, styled like a normal assistant answer.",
   "keywords": [
     "dsh",

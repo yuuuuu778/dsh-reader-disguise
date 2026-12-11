@@ -93,12 +93,17 @@ dsh plugin --profile web add dsh-reader-disguise
 | Key | Action |
 | --- | --- |
 | `Esc` | **Hide immediately** (no modifier; works while an IME is composing and while focus is in the composer) |
+| `→` / `←` | **Next / previous page** (a full screen, with 14% overlap so no line is lost) |
+| `↓` / `↑` | Scroll a few lines down / up inside the page (same feel as one wheel notch) |
+| `PageDown` / `PageUp` / `Space` | Next / previous page |
+| `Home` / `End` | Jump to the start / end of this chapter |
 | `Ctrl + Alt + R` | Show / hide the reading pane |
 | `Ctrl + Alt + T` | Table of contents |
 | `Ctrl + Alt + B` | Shelf |
 | `Ctrl + Alt + S` | Settings |
-| `Ctrl + Alt + ↓ / ↑` | Next / previous screen |
-| `↑` `↓` `PageUp` `PageDown` `Space` | Scroll directly (when focus is not in the composer) |
+| `Ctrl + Alt + → / ←` | Next / previous page (with modifiers, so it also works while typing in the composer) |
+
+Keep scrolling past the end of a chapter and it advances to the next one; scroll up past the start and it goes back — the same rule the wheel follows.
 
 All rebindable in settings; there is a "reset to defaults" button too.
 
