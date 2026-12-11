@@ -70,12 +70,12 @@
       },
       "versions": [
         {
-          "version": "0.2.1",
-          "publishTimestamp": 1796892000,
+          "version": "0.2.2",
+          "publishTimestamp": 1796976000,
           "source": {
             "type": "git",
             "url": "https://github.com/yuuuuu778/dsh-reader-disguise",
-            "commit": "8b92bfa58e410be319ba94a6bd9c465369a59152"
+            "commit": "08d00675e4d31a9da8bcd21f876b84bd5ff7c2ae"
           },
           "engines": {
             "dsh": ">=0.2.0"
